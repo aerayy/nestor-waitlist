@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nestor — Erken Erişim</title>
+<style>
+  :root{--sage:#4A5D4E;--sage2:#3B4A3F;--mint:#D9E4DD;--wood:#8B5E3C;
+        --cream:#F4F2EB;--ink:#252D27;--line:#DED9CC}
+  *{box-sizing:border-box;margin:0}
+  body{background:var(--cream);color:var(--ink);min-height:100vh;display:flex;
+       align-items:center;justify-content:center;padding:28px 20px;
+       font-family:-apple-system,system-ui,'Segoe UI',Roboto,sans-serif}
+  .card{width:100%;max-width:430px;text-align:center}
+  .mark{width:84px;height:84px;border-radius:20px;background:var(--sage);margin:0 auto 18px;
+        position:relative}
+  .mark .n{position:absolute;top:10px;left:0;right:0;color:var(--cream);
+        font:600 40px Georgia,serif}
+  .dots{position:absolute;bottom:13px;left:50%;transform:translateX(-50%);width:26px;
+        display:flex;flex-wrap:wrap;gap:3px}
+  .dots i{width:10px;height:10px;background:#B98A5E;border-radius:2px}
+  h1{font:600 34px Georgia,'Times New Roman',serif;letter-spacing:.22em;color:var(--sage2)}
+  .tag{font-size:11px;letter-spacing:.3em;color:var(--wood);font-weight:700;margin:6px 0 22px}
+  p.lead{font-size:15.5px;line-height:1.6;margin-bottom:26px}
+  input{width:100%;padding:15px 16px;font-size:16px;border:1.5px solid var(--line);
+        border-radius:13px;background:#fff;margin-bottom:10px;outline:none}
+  input:focus{border-color:var(--sage)}
+  button{width:100%;padding:16px;font-size:16px;font-weight:600;color:var(--cream);
+        background:var(--sage);border:none;border-radius:13px;cursor:pointer}
+  button:disabled{opacity:.6}
+  .note{font-size:11.5px;color:#8A9086;margin-top:14px;line-height:1.5}
+  .ok{display:none;background:var(--mint);border-radius:16px;padding:26px 20px}
+  .ok h2{font:600 22px Georgia,serif;color:var(--sage2);margin-bottom:8px}
+  .err{color:#a04b2e;font-size:13px;margin-top:8px;display:none}
+  .hp{position:absolute;left:-5000px}
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="mark"><div class="n">N</div>
+    <div class="dots"><i></i><i></i><i></i><i></i></div></div>
+  <h1>NESTOR</h1>
+  <div class="tag">AI INTERIOR DESIGNER</div>
+  <div id="form-area">
+    <p class="lead">Odanın fotoğrafını çek; saniyeler içinde gerçekçi bir yeniden
+      tasarım, alışveriş listesi ve bütçe. Yakında App Store &amp; Google Play'de. 🌿</p>
+    <form id="f" novalidate>
+      <input id="name" type="text" placeholder="Adın (isteğe bağlı)" autocomplete="name">
+      <input id="email" type="email" placeholder="E-posta adresin" required
+             autocomplete="email" inputmode="email">
+      <input id="web" class="hp" type="text" tabindex="-1" autocomplete="off">
+      <button id="btn" type="submit">Erken Erişim Listesine Katıl</button>
+      <div class="err" id="err"></div>
+    </form>
+    <div class="note">E-postan yalnızca lansman haberi için kullanılır.
+      İstediğin an listeden çıkabilirsin.</div>
+  </div>
+  <div class="ok" id="ok">
+    <h2>Listedesin! 🎉</h2>
+    <p>Nestor yayına çıktığında ilk haber alanlardan olacaksın.<br>
+       Bizi Instagram'da takip et: <b>@nestorinterior.ai</b></p>
+  </div>
+</div>
+<script>
+const KEY="phc_kCWwxHeTjWfhs5K2LiSEDxgCMsgwKB9HHG4HPzKjowRN";
+const EP="https://eu.i.posthog.com/capture/";
+document.getElementById("f").addEventListener("submit", async (e)=>{
+  e.preventDefault();
+  const email=document.getElementById("email").value.trim().toLowerCase();
+  const name=document.getElementById("name").value.trim();
+  const err=document.getElementById("err");
+  err.style.display="none";
+  if(document.getElementById("web").value) return;            // bot honeypot
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)){
+    err.textContent="Geçerli bir e-posta girer misin?";
+    err.style.display="block"; return;
+  }
+  const btn=document.getElementById("btn");
+  btn.disabled=true; btn.textContent="Kaydediliyor…";
+  try{
+    const r=await fetch(EP,{method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({api_key:KEY,event:"waitlist_signup",
+        distinct_id:email,
+        properties:{email:email,name:name,source:"waitlist_page"}})});
+    if(!r.ok) throw new Error("HTTP "+r.status);
+    document.getElementById("form-area").style.display="none";
+    document.getElementById("ok").style.display="block";
+  }catch(ex){
+    err.textContent="Bir sorun oluştu, lütfen tekrar dene.";
+    err.style.display="block";
+    btn.disabled=false; btn.textContent="Erken Erişim Listesine Katıl";
+  }
+});
+</script>
+</body>
+</html>
